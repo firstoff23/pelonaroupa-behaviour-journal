@@ -26,10 +26,11 @@ State lives only in memory; reloading resets the demo.
 
 ## How the AI works
 
-- **Classifier:** TF-IDF (unigrams + bigrams) with logistic regression,
+- **Classifier:** TF-IDF over word unigrams with logistic regression,
   implemented in plain JavaScript and running entirely in the browser.
   Trained on 40 synthetic Portuguese sentences written during the event.
-- **Abstention:** suggestions below the confidence threshold are not applied;
+- **Abstention:** suggestions below the 0.60 confidence threshold in
+  `index.html` are not applied;
   the human decides. Negation and subject guards handle cases like
   "the other dog barked; Max stayed quiet".
 - **Alert:** a transparent contextual-rate rule, separate from the
@@ -62,10 +63,6 @@ Pre-existing, **not** part of this repository:
 - **Megatron (Muse):** built and tested the demo during the event.
 - **ChatGPT (Astra):** adversarial review of the plan and demo script
   before and during the build; findings were verified before adoption.
-
-## Screenshots
-
-See `screenshots/` — hero (4/6 vs 4/20), mobile and full page.
 
 ## Licence
 

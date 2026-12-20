@@ -12,7 +12,7 @@ hand-written held-out set.
 | Open demo, no account | Loads directly, fictional Max data labelled, starts at 4/6 · 67%, alert on | Pass |
 | Correct Sunday 09:05 encounter to "did not bark" | 4/6 → 3/6, alert switches off | Pass |
 | Ambiguous note: "O outro cão ladrou; o Max ficou calado." | Classifier abstains (subject guard), fields cleared, Save disabled, stays 3/6 | Pass |
-| New confirmed positive note ("…o Max ladrou bastante ao ver outro cão perto da ponte") | Suggestion pre-filled (bark 0.67, context 0.75), saving gives 4/7, alert back on | Pass |
+| New confirmed positive note ("…o Max ladrou bastante ao ver outro cão perto da ponte") | Suggestion pre-filled (bark 0.87, context 0.92), saving gives 4/7, alert back on | Pass |
 | Add a calm encounter ("Passámos por outro cão e o Max ficou calado e tranquilo") | calm 0.92, saving gives 4/8, alert off | Pass |
 | Reset data | Back to 4/6, alert on, form cleared, 6 records | Pass |
 | Mobile 390px | No horizontal overflow, nothing clipped, controls reachable, no console errors | Pass |
@@ -27,15 +27,17 @@ artifact audit at 390px.
 
 ## Classifier held-out evaluation
 
-TF-IDF unigrams+bigrams + logistic regression, abstention below 0.65
-confidence. 8 scorable held-out sentences (new phrasings, not training data):
+TF-IDF word unigrams + logistic regression, as implemented in
+`index.html`, with abstention below the shipped 0.60 confidence threshold.
+Re-run on 20 Dec 2026 against the published code on 8 scorable held-out
+sentences (new phrasings, not training data):
 
 - ML classifier: **6 correct, 2 abstentions, 0 errors**
 - Keyword baseline: **5/8**
 
-Negation/subject cases the keyword baseline failed and the classifier got
-right: "o outro cão ladrou o Max não", "Max não ladrou quando passou o cão",
-"sem ladrar passou pelo cão".
+The two abstentions were negation/subject cases ("o outro cão ladrou o Max
+não" and "sem ladrar passou pelo cão"), which the keyword baseline scored
+as barking.
 
 Honest limits: tiny hand-written set from the event, not a general metric.
 Ambiguity ("talvez tenha ladrado…", "ouvi um ladrido ao longe") does not
