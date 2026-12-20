@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Behaviour Journal — pelonaroupa · ForgeHacks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#edf1e8; --paper:#fbfcf7; --paper2:#f3f6ee; --ink:#1c2a20; --muted:#5b6d5f;
+    --line:#d5dfcd; --green:#1f5c40; --green-ink:#ffffff; --green-soft:#dcead6;
+    --amber:#9a5206; --amber-soft:#fbeed3; --red:#a83a24; --red-soft:#f9e2da;
+    --accent:#d96f32; --bar:#2e7d55; --bar-ref:#9db4a0; --shadow:0 10px 30px rgba(28,42,32,.08);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#111712; --paper:#1a231c; --paper2:#212d23; --ink:#e9f0e6; --muted:#a7b8a9;
+      --line:#334236; --green:#7fc79b; --green-ink:#10231a; --green-soft:#24402f;
+      --amber:#f0b25e; --amber-soft:#3d2f16; --red:#f0937c; --red-soft:#40231b;
+      --accent:#eda06c; --bar:#6fbd8f; --bar-ref:#5c7261; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Public Sans",system-ui,sans-serif; font-size:16px; line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;min-height:40px}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px 64px}
+  .mono{font-family:"IBM Plex Mono",monospace}
+
+  /* top bar */
+  .topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 0 6px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:1.15rem}
+  .brand svg{width:30px;height:30px;flex:none}
+  .brand small{display:block;font-weight:600;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .topbar .spacer{flex:1}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+    border:1.5px dashed var(--amber);color:var(--amber);background:var(--amber-soft);
+    font-size:.8rem;font-weight:700}
+  .badge.plain{border-style:solid;border-color:var(--line);color:var(--muted);background:var(--paper)}
+
+  /* hero */
+  .hero{display:grid;grid-template-columns:1.25fr .9fr;gap:28px;align-items:start;padding:26px 0 8px}
+  @media(max-width:820px){.hero{grid-template-columns:1fr}}
+  h1{font-family:"Lora",Georgia,serif;font-weight:600;font-size:clamp(2rem,5.2vw,3.3rem);
+     line-height:1.08;letter-spacing:-.01em;margin:6px 0 14px}
+  h1 em{font-style:italic;color:var(--green)}
+  .lead{font-size:1.08rem;color:var(--muted);max-width:34em;margin:0 0 18px}
+  .lead strong{color:var(--ink)}
+  .limit{display:flex;gap:10px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);
+    border-radius:12px;padding:12px 14px;max-width:34em;font-size:.92rem}
+  .limit b{white-space:nowrap}
+  .hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;
+    border:1.5px solid var(--green);padding:10px 18px;font-weight:700;background:transparent;color:var(--green);
+    transition:background .15s,color .15s;text-decoration:none}
+  .btn.primary{background:var(--green);color:var(--green-ink)}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn:not(.primary):hover{background:var(--green-soft)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .btn.small{min-height:36px;padding:6px 12px;font-size:.88rem;border-radius:10px}
+
+  .question-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:20px}
+  .question-card h2{font-family:"Lora",serif;font-size:1.15rem;margin:0 0 4px}
+  .question-card p{margin:0 0 16px;color:var(--muted);font-size:.92rem}
+  .rate-row{display:grid;grid-template-columns:88px 1fr 76px;align-items:center;gap:12px;margin:10px 0}
+  .rate-row .who{font-weight:700;font-size:.9rem}
+  .rate-row .who small{display:block;color:var(--muted);font-weight:500}
+  .rate-row .val{font-family:"IBM Plex Mono",monospace;font-weight:600;text-align:right;font-size:.95rem}
+  .track{height:16px;border-radius:8px;background:var(--paper2);border:1px solid var(--line);overflow:hidden}
+  .fill{height:100%;border-radius:8px;background:var(--bar);transition:width .45s ease}
+  .fill.ref{background:var(--bar-ref)}
+  .fill.hot{background:var(--accent)}
+  .question-card .foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);
+    font-size:.9rem;color:var(--muted)}
+  .question-card .foot strong{color:var(--ink)}
+
+  /* tabs */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:30px 0 20px;position:sticky;top:0;z-index:5;
+    background:var(--bg);padding:10px 0}
+  .tab{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 18px;
+    font-weight:700;color:var(--muted)}
+  .tab[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  section.view[hidden]{display:none}
+  .view h2{font-family:"Lora",serif;font-size:1.7rem;margin:4px 0 6px;font-weight:600}
+  .view .sub{color:var(--muted);margin:0 0 20px;max-width:44em}
+
+  /* stats + alert */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+  @media(max-width:720px){.stats{grid-template-columns:1fr}}
+  .stat{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+  .stat .label{font-size:.78rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .stat .big{font-family:"IBM Plex Mono",monospace;font-size:1.9rem;font-weight:600;line-height:1.2}
+  .stat .big small{font-size:1rem;color:var(--muted)}
+  .stat .note{font-size:.88rem;color:var(--muted)}
+  .alert{display:flex;gap:12px;align-items:flex-start;border-radius:var(--radius);padding:16px 18px;
+    border:1.5px solid;margin-bottom:22px}
+  .alert.on{background:var(--amber-soft);border-color:var(--amber)}
+  .alert.off{background:var(--green-soft);border-color:var(--green)}
+  .alert .icon{font-size:1.3rem;line-height:1.2}
+  .alert p{margin:2px 0 0;font-size:.94rem}
+  .alert strong{font-size:1.02rem}
+
+  /* diary */
+  .day{margin-bottom:24px}
+  .day h3{font-size:.85rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+    display:flex;align-items:baseline;gap:10px;margin:0 0 10px}
+  .day h3 .day-rate{font-family:"IBM Plex Mono",monospace;letter-spacing:0;text-transform:none;
+    background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--ink)}
+  .entries{display:grid;gap:10px}
+  .entry{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+    display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:start}
+  @media(max-width:640px){.entry{grid-template-columns:52px 1fr}.entry .fix{grid-column:2}}
+  .entry .time{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--muted);padding-top:2px}
+  .entry .note{margin:0 0 8px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:.8rem;font-weight:700;
+    padding:3px 10px;border-radius:999px;background:var(--paper2);border:1px solid var(--line);color:var(--muted)}
+  .chip.bark{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+  .chip.calm{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+  .chip.ctx{background:transparent}
+  .entry .fix{white-space:nowrap}
+  .diary-foot{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:6px}
+  .diary-foot p{color:var(--muted);font-size:.9rem;margin:0;flex:1;min-width:220px}
+
+  /* register */
+  .register-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  @media(max-width:860px){.register-grid{grid-template-columns:1fr}}
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .panel h3{margin:0 0 6px;font-size:1.05rem}
+  .panel .hint{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+  textarea{width:100%;min-height:104px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;
+    background:var(--paper2);padding:12px 14px;font-size:1rem;line-height:1.5}
+  textarea:focus{outline:3px solid var(--accent);outline-offset:1px}
+  .examples{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+  .examples span{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .example{text-align:left;border:1px solid var(--line);background:var(--paper2);border-radius:10px;
+    padding:9px 12px;font-size:.92rem;color:var(--ink)}
+  .example:hover{border-color:var(--green)}
+  .score-row{display:grid;grid-template-columns:150px 1fr 52px;gap:10px;align-items:center;margin:9px 0;font-size:.92rem}
+  @media(max-width:480px){.score-row{grid-template-columns:118px 1fr 48px}}
+  .score-row .name{font-weight:600}
+  .score-row .name small{display:block;font-weight:500;color:var(--muted);font-size:.78rem}
+  .score-row .track{height:12px}
+  .score-row .val{font-family:"IBM Plex Mono",monospace;text-align:right}
+  .score-row.suggested .name{color:var(--green)}
+  .abstain{background:var(--amber-soft);border:1.5px solid var(--amber);border-radius:12px;padding:13px 15px;margin-bottom:14px}
+  .abstain strong{color:var(--amber)}
+  .abstain p{margin:4px 0 0;font-size:.92rem}
+  .suggest-ok{background:var(--green-soft);border:1.5px solid var(--green);border-radius:12px;padding:13px 15px;margin-bottom:14px}
+  .suggest-ok p{margin:4px 0 0;font-size:.92rem}
+  .field{margin:14px 0}
+  .field label{display:block;font-weight:700;font-size:.9rem;margin-bottom:6px}
+  .field select{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;
+    background:var(--paper2);padding:8px 12px}
+  .save-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}
+  .save-row small{color:var(--muted)}
+  .saved-msg{margin-top:14px;background:var(--green-soft);border:1px solid var(--green);
+    border-radius:12px;padding:12px 14px;font-size:.94rem}
+  .model-card{margin-top:20px}
+  .model-card ul{margin:8px 0 0;padding-left:20px;color:var(--muted);font-size:.93rem}
+  .model-card li{margin:5px 0}
+  .model-card strong{color:var(--ink)}
+
+  /* compare */
+  .compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  @media(max-width:860px){.compare-grid{grid-template-columns:1fr}}
+  .profile .tag{font-family:"IBM Plex Mono",monospace;font-size:.78rem;font-weight:600;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--muted)}
+  .profile h3{font-family:"Lora",serif;font-size:1.35rem;margin:2px 0 14px}
+  .verdict{display:inline-flex;align-items:center;gap:7px;font-weight:800;border-radius:999px;
+    padding:6px 14px;font-size:.92rem;margin-top:14px;border:1.5px solid}
+  .verdict.on{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+  .verdict.off{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+  .rule{margin-top:20px}
+  .rule ol{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:9px}
+  .rule li{display:flex;gap:11px;align-items:flex-start;background:var(--paper2);
+    border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:.94rem}
+  .rule .mark{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+    font-weight:800;font-size:.85rem;background:var(--green-soft);color:var(--green);border:1.5px solid var(--green)}
+  .rule li.fail .mark{background:var(--red-soft);color:var(--red);border-color:var(--red)}
+  .rule .detail{color:var(--muted);font-size:.88rem;display:block}
+
+  footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);
+    color:var(--muted);font-size:.9rem;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  footer .spacer{flex:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><g fill="var(--green)">
+        <ellipse cx="24" cy="31" rx="10" ry="8.5"/>
+        <ellipse cx="9.5" cy="21" rx="4.4" ry="6" transform="rotate(-18 9.5 21)"/>
+        <ellipse cx="17.5" cy="13.5" rx="4.6" ry="6.4" transform="rotate(-6 17.5 13.5)"/>
+        <ellipse cx="30.5" cy="13.5" rx="4.6" ry="6.4" transform="rotate(6 30.5 13.5)"/>
+        <ellipse cx="38.5" cy="21" rx="4.4" ry="6" transform="rotate(18 38.5 21)"/>
+      </g></svg>
+      <div>pelonaroupa<small>Behaviour Journal · ForgeHacks</small></div>
+    </div>
+    <div class="spacer"></div>
+    <span class="badge">Dados fictícios de demonstração</span>
+    <span class="badge plain">Sem conta</span>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1><span id="hero-count">Quatro vezes</span> a ladrar.<br><em>O comportamento mudou?</em></h1>
+      <p class="lead">Depende de quantos encontros houve. Este diário regista também os encontros
+        em que o Max <strong>não</strong> ladrou — é o denominador que transforma uma contagem
+        numa leitura. Escreve uma nota, confirma a sugestão, e compara com o histórico.</p>
+      <div class="limit"><b>Limite:</b><span>organiza observações e mostra o que mudou nos registos.
+        Não interpreta emoções nem faz diagnósticos.</span></div>
+      <div class="hero-actions">
+        <button class="btn primary" data-goto="registar">Experimentar registar uma nota</button>
+        <button class="btn" data-goto="comparar" id="hero-compare-btn">Ver 4/6 vs 4/20</button>
+      </div>
+    </div>
+
+    <aside class="question-card" aria-label="A mesma contagem, proporções diferentes">
+      <h2>A mesma contagem, duas leituras</h2>
+      <p>Referência igual nos dois perfis: ladrou em 2 de 10 encontros.</p>
+      <div class="rate-row">
+        <div class="who">Referência<small>período anterior</small></div>
+        <div class="track"><div class="fill ref" style="width:20%"></div></div>
+        <div class="val">2/10 · 20%</div>
+      </div>
+      <div class="rate-row">
+        <div class="who">Perfil A<small>últimos 2 dias</small></div>
+        <div class="track"><div class="fill hot" id="hero-bar-a" style="width:67%"></div></div>
+        <div class="val" id="hero-val-a">4/6 · 67%</div>
+      </div>
+      <div class="rate-row">
+        <div class="who">Perfil B<small>últimos 2 dias</small></div>
+        <div class="track"><div class="fill" style="width:20%"></div></div>
+        <div class="val">4/20 · 20%</div>
+      </div>
+      <p class="foot" id="hero-foot"><strong>4 episódios nos dois.</strong> Em A são dois terços dos encontros;
+        em B, um quinto. Só A levanta aviso — e o aviso é uma regra visível sobre os registos,
+        não uma explicação da causa.</p>
+    </aside>
+  </div>
+
+  <nav class="tabs" aria-label="Vistas da demo">
+    <button class="tab" data-view="diario" aria-pressed="true">Diário do Max</button>
+    <button class="tab" data-view="registar" aria-pressed="false">Registar nota</button>
+    <button class="tab" data-view="comparar" aria-pressed="false">Comparar A / B</button>
+  </nav>
+
+  <!-- DIÁRIO -->
+  <section class="view" id="view-diario">
+    <h2>Diário do Max</h2>
+    <p class="sub">Um cão, um contexto: encontros com outros cães. Os registos recentes são
+      editáveis — corrige um e vê o resumo e o aviso a responderem.</p>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="label">Referência · 8–17 dez</div>
+        <div class="big">2/10 <small>· 20%</small></div>
+        <div class="note">Ladrou em 2 de 10 encontros registados.</div>
+      </div>
+      <div class="stat">
+        <div class="label">Últimos 2 dias</div>
+        <div class="big" id="stat-recent">4/6 <small>· 67%</small></div>
+        <div class="note" id="stat-recent-note">Ladrou em 4 de 6 encontros registados.</div>
+      </div>
+      <div class="stat">
+        <div class="label">Estado</div>
+        <div class="big" id="stat-state" style="font-size:1.45rem;padding-top:6px">Aviso ativo</div>
+        <div class="note">Regra de taxa contextual — detalhe em Comparar A / B.</div>
+      </div>
+    </div>
+
+    <div class="alert on" id="alert-banner" role="status" aria-live="polite"></div>
+
+    <div id="diary-days"></div>
+
+    <div class="diary-foot">
+      <p>Experimenta: corrige o registo das 09:05 de domingo para «não ladrou» (4/6 → 3/6).
+        O dia deixa de cumprir o limiar e o aviso desaparece — o resumo muda quando o registo muda.</p>
+      <button class="btn small" id="reset-btn">Repor dados fictícios</button>
+    </div>
+  </section>
+
+  <!-- REGISTAR -->
+  <section class="view" id="view-registar" hidden>
+    <h2>Registar uma nota</h2>
+    <p class="sub">Escreve como falarias. Um classificador de texto local sugere comportamento e
+      contexto; <strong>nada é guardado sem confirmares</strong> — e quando a frase é ambígua,
+      ele abstém-se em vez de preencher à força.</p>
+
+    <div class="register-grid">
+      <div class="panel">
+        <h3>Nota do passeio</h3>
+        <p class="hint">O texto é analisado nesta página e não sai do browser.</p>
+        <label for="note-input" style="font-weight:700;font-size:.9rem;display:block;margin-bottom:6px">O que aconteceu?</label>
+        <textarea id="note-input" placeholder="Ex.: Ao cruzar-se com outro cão, o Max ladrou e puxou a trela."></textarea>
+        <div class="examples">
+          <span>Experimenta estes casos</span>
+          <button class="example" data-example="Ao cruzar-se com outro cão, o Max ladrou e puxou a trela.">«Ao cruzar-se com outro cão, o Max ladrou e puxou a trela.»</button>
+          <button class="example" data-example="O outro cão ladrou; o Max ficou calado.">«O outro cão ladrou; o Max ficou calado.» <span style="color:var(--muted)">— quem ladrou?</span></button>
+          <button class="example" data-example="Houve barulho no parque ao fim da tarde.">«Houve barulho no parque ao fim da tarde.» <span style="color:var(--muted)">— vago demais</span></button>
+        </div>
+        <button class="btn primary" id="analyse-btn">Analisar localmente</button>
+      </div>
+
+      <div class="panel" id="confirm-panel">
+        <h3>Sugestão e confirmação</h3>
+        <p class="hint" id="confirm-hint">Analisa uma nota para veres a sugestão do classificador.</p>
+        <div id="analysis-result" aria-live="polite"></div>
+
+        <div class="field">
+          <label for="f-behaviour">Comportamento do Max</label>
+          <select id="f-behaviour">
+            <option value="">— por confirmar —</option>
+            <option value="bark">Ladrou</option>
+            <option value="calm">Não ladrou / ficou calado</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-pull">Puxou a trela?</label>
+          <select id="f-pull">
+            <option value="">Não registado</option>
+            <option value="yes">Sim</option>
+            <option value="no">Não</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-context">Contexto</label>
+          <select id="f-context">
+            <option value="">— por confirmar —</option>
+            <option value="dog">Encontro com outro cão</option>
+            <option value="other">Outro contexto</option>
+          </select>
+          <p class="hint" id="context-note" hidden style="margin:8px 0 0"></p>
+        </div>
+        <div class="save-row">
+          <button class="btn primary" id="save-btn" disabled>Confirmar e guardar no diário</button>
+          <small>Fica só nesta sessão da demo.</small>
+        </div>
+        <div id="saved-msg"></div>
+      </div>
+    </div>
+
+    <div class="panel model-card">
+      <h3>Como funciona o classificador</h3>
+      <ul>
+        <li><strong>TF-IDF + regressão logística</strong> (um-contra-restantes: ladrou, puxou a trela,
+          ficou calado, encontro com outro cão), treinado no browser ao abrir a página.</li>
+        <li>Corpus de demonstração: <strong>40 frases sintéticas</strong> em português, escritas para
+          esta demo. Não é um modelo de produção e não tem métricas de desempenho para mostrar.</li>
+        <li><strong>Limiar de sugestão 0,60.</strong> Abaixo disso, ou quando quem ladrou é o outro
+          cão, o sistema abstém-se e pede confirmação manual.</li>
+        <li>O aviso de padrão <strong>não vem do modelo</strong>: é uma regra de taxa sobre registos
+          confirmados por uma pessoa.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- COMPARAR -->
+  <section class="view" id="view-comparar" hidden>
+    <h2>Mesmo número de episódios. Proporção diferente.</h2>
+    <p class="sub" id="compare-sub">Dois perfis com a mesma referência (2/10). Nos dois, os últimos dois
+      dias têm 4 episódios de latidos. A diferença está em quantos encontros houve no total.</p>
+
+    <div class="compare-grid">
+      <div class="panel profile">
+        <div class="tag">Perfil A · é o diário do Max</div>
+        <h3 id="profile-a-title">4 em 6 encontros</h3>
+        <div class="rate-row">
+          <div class="who">Referência</div>
+          <div class="track"><div class="fill ref" style="width:20%"></div></div>
+          <div class="val">2/10 · 20%</div>
+        </div>
+        <div class="rate-row">
+          <div class="who">Sábado 19</div>
+          <div class="track"><div class="fill hot" id="bar-a-d1" style="width:67%"></div></div>
+          <div class="val" id="val-a-d1">2/3 · 67%</div>
+        </div>
+        <div class="rate-row">
+          <div class="who">Domingo 20</div>
+          <div class="track"><div class="fill hot" id="bar-a-d2" style="width:67%"></div></div>
+          <div class="val" id="val-a-d2">2/3 · 67%</div>
+        </div>
+        <div class="rate-row">
+          <div class="who">2 dias</div>
+          <div class="track"><div class="fill hot" id="bar-a-total" style="width:67%"></div></div>
+          <div class="val" id="val-a-total">4/6 · 67%</div>
+        </div>
+        <span class="verdict on" id="verdict-a">⚠ Aviso: padrão acima da referência</span>
+      </div>
+
+      <div class="panel profile">
+        <div class="tag">Perfil B · perfil de teste</div>
+        <h3>4 em 20 encontros</h3>
+        <div class="rate-row">
+          <div class="who">Referência</div>
+          <div class="track"><div class="fill ref" style="width:20%"></div></div>
+          <div class="val">2/10 · 20%</div>
+        </div>
+        <div class="rate-row">
+          <div class="who">Sábado 19</div>
+          <div class="track"><div class="fill" style="width:20%"></div></div>
+          <div class="val">2/10 · 20%</div>
+        </div>
+        <div class="rate-row">
+          <div class="who">Domingo 20</div>
+          <div class="track"><div class="fill" style="width:20%"></div></div>
+          <div class="val">2/10 · 20%</div>
+        </div>
+        <div class="rate-row">
+          <div class="who">2 dias</div>
+          <div class="track"><div class="fill" style="width:20%"></div></div>
+          <div class="val">4/20 · 20%</div>
+        </div>
+        <span class="verdict off">✓ Sem aviso: igual à referência</span>
+      </div>
+    </div>
+
+    <div class="panel rule">
+      <h3>A regra do aviso, à vista</h3>
+      <p class="hint" style="margin-bottom:0">Aplica-se ao perfil A e recalcula a cada registo ou
+        correção. É uma regra de demonstração sobre contagens — não explica a causa de nada.</p>
+      <ol id="rule-list"></ol>
+    </div>
+  </section>
+
+  <footer>
+    <span class="badge">Dados fictícios de demonstração</span>
+    <span>O Max não existe; os encontros também não. A regra e o classificador, sim.</span>
+    <span class="spacer"></span>
+    <span class="mono" style="font-size:.85rem">pelonaroupa · Behaviour Journal · ForgeHacks dez 2026</span>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- Estado da demo (só em memória, sem conta) ---------- */
+var REFERENCE = { bark: 2, total: 10 };
+var INITIAL_ENTRIES = [
+  { id:1, day:"2026-12-19", time:"09:10", note:"Ao cruzar-se com outro cão junto ao café, o Max ladrou e puxou a trela.", bark:true,  pull:true, context:"dog" },
+  { id:2, day:"2026-12-19", time:"09:25", note:"Outro cão passou do outro lado da rua; o Max ladrou duas vezes.",        bark:true,  pull:false, context:"dog" },
+  { id:3, day:"2026-12-19", time:"17:40", note:"Encontro calmo com o cão da vizinha. O Max cheirou e seguiu.",          bark:false, pull:false, context:"dog" },
+  { id:4, day:"2026-12-20", time:"08:50", note:"Outro cão surgiu na esquina; o Max ladrou e puxou a trela.",             bark:true,  pull:true, context:"dog" },
+  { id:5, day:"2026-12-20", time:"09:05", note:"No jardim, ladrou ao ver outro cão ao longe.",                           bark:true,  pull:false, context:"dog" },
+  { id:6, day:"2026-12-20", time:"12:30", note:"Passou por outro cão e ficou calado, sem ladrar.",                       bark:false, pull:false, context:"dog" }
+];
+var DAY_LABELS = { "2026-12-19":"Sábado, 19 de dezembro", "2026-12-20":"Domingo, 20 de dezembro (hoje)" };
+var entries = INITIAL_ENTRIES.map(function(e){ return Object.assign({}, e); });
+var nextId = 100;
+
+function pct(b, t){ return t ? Math.round(100 * b / t) : 0; }
+function isEncounter(e){ return e.context === "dog"; }
+function dayStats(day){
+  var list = entries.filter(function(e){ return e.day === day && isEncounter(e); });
+  return { bark: list.filter(function(e){ return e.bark; }).length, total: list.length };
+}
+function recentStats(){
+  var list = entries.filter(isEncounter);
+  return { bark: list.filter(function(e){ return e.bark; }).length, total: list.length };
+}
+/* Regra do aviso (visível na vista Comparar):
+   1) taxa recente >= dobro da referência; 2) >= 3 episódios; 3) cada dia recente acima do dobro. */
+function evaluateRule(){
+  var refRate = REFERENCE.bark / REFERENCE.total;
+  var recent = recentStats();
+  var rate = recent.total ? recent.bark / recent.total : 0;
+  var d1 = dayStats("2026-12-19"), d2 = dayStats("2026-12-20");
+  var checks = [
+    { ok: rate >= 2 * refRate,
+      title: "Taxa recente pelo menos o dobro da referência",
+      detail: recent.bark + "/" + recent.total + " = " + pct(recent.bark, recent.total) +
+              "% contra um limiar de " + pct(2 * refRate, 1) + "% (dobro de 20%)." },
+    { ok: recent.bark >= 3,
+      title: "Pelo menos 3 episódios nos dois dias",
+      detail: recent.bark + (recent.bark === 1 ? " episódio registado." : " episódios registados.") },
+    { ok: (d1.total && d1.bark / d1.total > 2 * refRate) && (d2.total && d2.bark / d2.total > 2 * refRate),
+      title: "Cada dia, por si, acima do limiar",
+      detail: "Sábado " + d1.bark + "/" + d1.total + " (" + pct(d1.bark, d1.total) + "%), domingo " +
+              d2.bark + "/" + d2.total + " (" + pct(d2.bark, d2.total) + "%); limiar " + pct(2 * refRate, 1) + "%." }
+  ];
+  return { alert: checks.every(function(c){ return c.ok; }), checks: checks, recent: recent, d1: d1, d2: d2 };
+}
+
+function esc(s){
+  return s.replace(/[&<>"']/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+  });
+}
+
+function render(){
+  var r = evaluateRule();
+  var recent = r.recent;
+
+  /* títulos dinâmicos — nunca dizem 4/6 depois de uma correção */
+  var words = ["Zero","Uma","Duas","Três","Quatro","Cinco","Seis","Sete","Oito","Nove","Dez"];
+  document.getElementById("hero-count").textContent =
+    (recent.bark <= 10 ? words[recent.bark] : recent.bark) + (recent.bark === 1 ? " vez" : " vezes");
+  document.getElementById("hero-compare-btn").textContent =
+    "Ver " + recent.bark + "/" + recent.total + " vs 4/20";
+  document.getElementById("hero-foot").innerHTML = recent.bark === 4
+    ? "<strong>4 episódios nos dois.</strong> Em A são " + pct(recent.bark, recent.total) +
+      "% dos encontros; em B, um quinto (20%). " +
+      (r.alert ? "Só A levanta aviso" : "Com estes registos, A não levanta aviso") +
+      " — e o aviso é uma regra visível sobre os registos, não uma explicação da causa."
+    : "<strong>" + recent.bark + " episódios em A (" + recent.bark + "/" + recent.total + ", " +
+      pct(recent.bark, recent.total) + "%), 4 em B (4/20, 20%).</strong> " +
+      (r.alert ? "A levanta aviso; B não." : "Nenhum dos dois levanta aviso com estes registos.") +
+      " O aviso é uma regra visível sobre os registos, não uma explicação da causa.";
+  document.getElementById("profile-a-title").textContent =
+    recent.bark + " em " + recent.total + " encontros";
+  document.getElementById("compare-sub").textContent =
+    "Dois perfis com a mesma referência (2/10). O perfil A é o diário vivo do Max — agora " +
+    recent.bark + "/" + recent.total + " nos últimos dois dias; o perfil B é um perfil de teste fixo, " +
+    "4/20. A diferença está em quantos encontros houve no total.";
+
+  /* hero + stats */
+  document.getElementById("hero-bar-a").style.width = pct(recent.bark, recent.total) + "%";
+  document.getElementById("hero-bar-a").className = "fill" + (r.alert ? " hot" : "");
+  document.getElementById("hero-val-a").textContent =
+    recent.bark + "/" + recent.total + " · " + pct(recent.bark, recent.total) + "%";
+  document.getElementById("stat-recent").innerHTML =
+    recent.bark + "/" + recent.total + " <small>· " + pct(recent.bark, recent.total) + "%</small>";
+  document.getElementById("stat-recent-note").textContent =
+    "Ladrou em " + recent.bark + " de " + recent.total + " encontros com outro cão registados.";
+  document.getElementById("stat-state").textContent = r.alert ? "Aviso ativo" : "Sem aviso";
+
+  var banner = document.getElementById("alert-banner");
+  banner.className = "alert " + (r.alert ? "on" : "off");
+  banner.innerHTML = r.alert
+    ? '<span class="icon" aria-hidden="true">⚠</span><div><strong>Padrão acima da referência.</strong>' +
+      '<p>Nos últimos dois dias o Max ladrou em ' + recent.bark + ' de ' + recent.total + ' encontros (' +
+      pct(recent.bark, recent.total) + '%), contra 20% na referência. Vale a pena olhar para as situações — ' +
+      'o aviso descreve os registos, não explica a causa.</p></div>'
+    : '<span class="icon" aria-hidden="true">✓</span><div><strong>Sem aviso.</strong>' +
+      '<p>Com os registos atuais (' + recent.bark + '/' + recent.total + ', ' +
+      pct(recent.bark, recent.total) + '%), a regra não dispara. Se corrigiste um registo, foi isto que mudou.</p></div>';
+
+  /* diário */
+  var html = "";
+  ["2026-12-19", "2026-12-20"].forEach(function(day){
+    var s = dayStats(day);
+    html += '<div class="day"><h3>' + DAY_LABELS[day] +
+      ' <span class="day-rate">ladrou ' + s.bark + "/" + s.total + " · " + pct(s.bark, s.total) + "%</span></h3>" +
+      '<div class="entries">';
+    entries.filter(function(e){ return e.day === day; }).forEach(function(e){
+      html += '<article class="entry"><div class="time">' + esc(e.time) + '</div><div>' +
+        '<p class="note">' + esc(e.note) + '</p><div class="chips">' +
+        (e.bark ? '<span class="chip bark">Ladrou</span>' : '<span class="chip calm">Não ladrou</span>') +
+        (e.pull === true ? '<span class="chip">Puxou a trela</span>' : '') +
+        (e.context === "dog" ? '<span class="chip ctx">Encontro com outro cão</span>'
+                             : '<span class="chip ctx">Outro contexto · fora da contagem</span>') + '</div></div>' +
+        '<button class="btn small fix" data-fix="' + e.id + '">' +
+        (e.bark ? "Corrigir: não ladrou" : "Corrigir: ladrou") + "</button></article>";
+    });
+    html += "</div></div>";
+  });
+  document.getElementById("diary-days").innerHTML = html;
+  document.querySelectorAll("[data-fix]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var entry = entries.filter(function(e){ return e.id === Number(btn.dataset.fix); })[0];
+      if (entry) { entry.bark = !entry.bark; render(); }
+    });
+  });
+
+  /* comparar — perfil A */
+  function setBar(barId, valId, s){
+    var bar = document.getElementById(barId);
+    bar.style.width = pct(s.bark, s.total) + "%";
+    bar.className = "fill" + (s.total && s.bark / s.total > 0.4 ? " hot" : "");
+    document.getElementById(valId).textContent = s.bark + "/" + s.total + " · " + pct(s.bark, s.total) + "%";
+  }
+  setBar("bar-a-d1", "val-a-d1", r.d1);
+  setBar("bar-a-d2", "val-a-d2", r.d2);
+  setBar("bar-a-total", "val-a-total", recent);
+  var verdict = document.getElementById("verdict-a");
+  verdict.className = "verdict " + (r.alert ? "on" : "off");
+  verdict.textContent = r.alert ? "⚠ Aviso: padrão acima da referência" : "✓ Sem aviso com os registos atuais";
+
+  document.getElementById("rule-list").innerHTML = r.checks.map(function(c){
+    return '<li class="' + (c.ok ? "" : "fail") + '"><span class="mark" aria-hidden="true">' +
+      (c.ok ? "✓" : "✕") + '</span><div><strong>' + c.title + '</strong>' +
+      '<span class="detail">' + c.detail + "</span></div></li>";
+  }).join("");
+}
+
+document.getElementById("reset-btn").addEventListener("click", function(){
+  entries = INITIAL_ENTRIES.map(function(e){ return Object.assign({}, e); });
+  nextId = 100;
+  if (typeof window.clearRegister === "function") window.clearRegister();
+  render();
+});
+
+/* ---------- Navegação por vistas ---------- */
+function showView(name){
+  ["diario", "registar", "comparar"].forEach(function(v){
+    document.getElementById("view-" + v).hidden = v !== name;
+  });
+  document.querySelectorAll(".tab").forEach(function(t){
+    t.setAttribute("aria-pressed", t.dataset.view === name ? "true" : "false");
+  });
+}
+document.querySelectorAll(".tab").forEach(function(t){
+  t.addEventListener("click", function(){ showView(t.dataset.view); });
+});
+document.querySelectorAll("[data-goto]").forEach(function(b){
+  b.addEventListener("click", function(){
+    showView(b.dataset.goto);
+    document.querySelector(".tabs").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+});
+</script>
+<script>
+"use strict";
+/* ---------- Classificador de texto local: TF-IDF + regressão logística ----------
+   Treinado no browser, ao abrir a página, sobre 40 frases sintéticas de
+   demonstração. Rótulos (um-contra-restantes): ladrou, puxou a trela,
+   ficou calado, encontro com outro cão. Sem pedidos de rede. */
+var TRAIN = [
+  ["o max ladrou quando passou outro cao",1,0,0,1],
+  ["ao cruzar se com outro cao o max ladrou e puxou a trela",1,1,0,1],
+  ["ladrou muito ao ver outro cao na rua",1,0,0,1],
+  ["o max ladrou e puxou a trela no encontro com outro cao",1,1,0,1],
+  ["quando outro cao se aproximou ladrou sem parar",1,0,0,1],
+  ["ladrou ao cao do vizinho e puxou a trela com forca",1,1,0,1],
+  ["o max ladrou para outro cao no parque",1,0,0,1],
+  ["viu outro cao e comecou a ladrar puxando a trela",1,1,0,1],
+  ["ladrou duas vezes durante o encontro com outro cao",1,0,0,1],
+  ["o max ladrou ao passar junto a outro cao",1,0,0,1],
+  ["puxou a trela ao ver outro cao mas nao ladrou",0,1,0,1],
+  ["o max puxou a trela para cheirar outro cao",0,1,0,1],
+  ["puxou a trela com forca durante o passeio",0,1,0,0],
+  ["o max puxou a trela quando viu um gato",0,1,0,0],
+  ["puxando a trela tentou correr atras da bola",0,1,0,0],
+  ["o max viu outro cao e ficou calado",0,0,1,1],
+  ["cruzou se com outro cao e ficou calmo sem ladrar",0,0,1,1],
+  ["o max ficou calado no encontro com outro cao",0,0,1,1],
+  ["passou por outro cao tranquilo e nao ladrou",0,0,1,1],
+  ["viu outro cao ao longe e continuou calmo",0,0,1,1],
+  ["o max nao ladrou quando outro cao passou",0,0,1,1],
+  ["ficou calado e sentado enquanto outro cao passava",0,0,1,1],
+  ["o max ladrou a campainha em casa",1,0,0,0],
+  ["ladrou ao ouvir um barulho na rua",1,0,0,0],
+  ["o max ladrou para a mota que passou",1,0,0,0],
+  ["ladrou e puxou a trela ao ver uma bicicleta",1,1,0,0],
+  ["o max ficou calmo em casa a tarde toda",0,0,1,0],
+  ["dormiu tranquilo depois do passeio",0,0,1,0],
+  ["comeu bem e ficou calado no sofa",0,0,1,0],
+  ["passeio tranquilo no parque sem incidentes",0,0,1,0],
+  ["o max brincou com a bola no jardim",0,0,0,0],
+  ["bebeu agua e deitou se a sombra",0,0,0,0],
+  ["houve barulho no parque ao fim da tarde",0,0,0,0],
+  ["o passeio foi mais curto por causa da chuva",0,0,0,0],
+  ["o max cheirou as arvores durante o passeio",0,0,0,0],
+  ["encontro com outro cao correu bem e ficou calmo",0,0,1,1],
+  ["outro cao aproximou se e o max ladrou",1,0,0,1],
+  ["o max ladrou e saltou ao ver outro cao",1,0,0,1],
+  ["puxou a trela e ladrou no cruzamento com outro cao",1,1,0,1],
+  ["ficou calado a observar outro cao do outro lado da rua",0,0,1,1]
+];
+var STOP = { o:1,a:1,os:1,as:1,um:1,uma:1,de:1,do:1,da:1,dos:1,das:1,em:1,no:1,na:1,nos:1,nas:1,
+             ao:1,aos:1,e:1,se:1,com:1,por:1,para:1,que:1,foi:1,mais:1,muito:1,sem:1,duas:1,vezes:1 };
+function normalizeText(text){
+  return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+function tokens(text){
+  return normalizeText(text).replace(/[^a-z0-9\s]/g, " ").split(/\s+/)
+    .filter(function(t){ return t && !STOP[t]; });
+}
+var docs = TRAIN.map(function(r){ return tokens(r[0]); });
+var vocabMap = {};
+docs.forEach(function(d){ d.forEach(function(w){ vocabMap[w] = true; }); });
+var vocab = Object.keys(vocabMap).sort();
+var vIdx = {};
+vocab.forEach(function(w, i){ vIdx[w] = i; });
+var df = vocab.map(function(){ return 0; });
+docs.forEach(function(d){
+  var seen = {};
+  d.forEach(function(w){ if (!seen[w]) { seen[w] = true; df[vIdx[w]]++; } });
+});
+var idf = df.map(function(c){ return Math.log((1 + docs.length) / (1 + c)) + 1; });
+function vectorize(text){
+  var counts = {};
+  tokens(text).forEach(function(w){
+    if (w in vIdx) counts[w] = (counts[w] || 0) + 1;
+  });
+  var v = vocab.map(function(){ return 0; });
+  Object.keys(counts).forEach(function(w){
+    v[vIdx[w]] = (1 + Math.log(counts[w])) * idf[vIdx[w]];
+  });
+  var norm = Math.sqrt(v.reduce(function(s, x){ return s + x * x; }, 0)) || 1;
+  return v.map(function(x){ return x / norm; });
+}
+var X = TRAIN.map(function(r){ return vectorize(r[0]); });
+var LABELS = [
+  { key:"bark",    name:"Ladrou",                 sub:"comportamento" },
+  { key:"pull",    name:"Puxou a trela",          sub:"comportamento" },
+  { key:"calm",    name:"Ficou calado",           sub:"comportamento" },
+  { key:"context", name:"Encontro com outro cão", sub:"contexto" }
+];
+var models = LABELS.map(function(_, li){
+  var y = TRAIN.map(function(r){ return r[li + 1]; });
+  var w = vocab.map(function(){ return 0; }), b = 0;
+  var lr = 1.2, l2 = 0.005, epochs = 1500;
+  for (var ep = 0; ep < epochs; ep++){
+    var gw = vocab.map(function(){ return 0; }), gb = 0;
+    for (var i = 0; i < X.length; i++){
+      var z = b;
+      for (var j = 0; j < w.length; j++) z += w[j] * X[i][j];
+      var p = 1 / (1 + Math.exp(-z)), err = p - y[i];
+      for (var k = 0; k < w.length; k++) gw[k] += err * X[i][k];
+      gb += err;
+    }
+    for (var m = 0; m < w.length; m++) w[m] -= lr * (gw[m] / X.length + l2 * w[m]);
+    b -= lr * (gb / X.length);
+  }
+  return { w: w, b: b };
+});
+function predict(text){
+  var v = vectorize(text), out = {};
+  models.forEach(function(model, i){
+    var z = model.b;
+    for (var j = 0; j < model.w.length; j++) z += model.w[j] * v[j];
+    out[LABELS[i].key] = 1 / (1 + Math.exp(-z));
+  });
+  return out;
+}
+
+/* Guardas de sujeito/negação: o classificador vê palavras, não quem fez o quê.
+   Se quem ladrou foi o outro cão, abstemo-nos e pedimos confirmação manual. */
+function subjectGuard(text){
+  var t = " " + normalizeText(text).replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ") + " ";
+  var maxBarked = / max (tambem )?(ladrou|latiu)\b/.test(t);
+  if (maxBarked) return false;
+  /* "O outro cão ladrou", "O outro cão ladrou ao Max", "ladrou ao Max":
+     quem ladrou não é o Max — abstém, mesmo sem "ficou calado". */
+  return / outro cao( \w+){0,4}? (ladrou|latiu|ladrar)\b/.test(t) ||
+         /\b(ladrou|latiu) ao max\b/.test(t);
+}
+
+var THRESHOLD = 0.60;
+var noteInput = document.getElementById("note-input");
+var resultBox = document.getElementById("analysis-result");
+var fBehaviour = document.getElementById("f-behaviour");
+var fPull = document.getElementById("f-pull");
+var fContext = document.getElementById("f-context");
+var saveBtn = document.getElementById("save-btn");
+
+var contextNote = document.getElementById("context-note");
+function refreshSave(){
+  var other = fContext.value === "other";
+  contextNote.hidden = !other;
+  if (other){
+    contextNote.textContent = "Este diário só conta encontros com outro cão — é esse o denominador. " +
+      "Um registo de outro contexto não entra na contagem, por isso não pode ser guardado aqui. " +
+      "Se foi um encontro com outro cão, muda o contexto.";
+  }
+  saveBtn.disabled = !(fBehaviour.value && fContext.value === "dog");
+}
+function clearRegister(){
+  noteInput.value = "";
+  resultBox.innerHTML = "";
+  fBehaviour.value = ""; fPull.value = ""; fContext.value = "";
+  document.getElementById("saved-msg").innerHTML = "";
+  document.getElementById("confirm-hint").textContent =
+    "Analisa uma nota para veres a sugestão do classificador.";
+  refreshSave();
+}
+window.clearRegister = clearRegister;
+/* Editar ou apagar a nota invalida a análise: limpa sugestões e desativa
+   Guardar até nova análise ou confirmação manual dos campos. */
+noteInput.addEventListener("input", function(){
+  var hadAnalysis = resultBox.innerHTML !== "" || fBehaviour.value || fPull.value || fContext.value;
+  if (!hadAnalysis) return;
+  resultBox.innerHTML = "";
+  fBehaviour.value = ""; fPull.value = ""; fContext.value = "";
+  document.getElementById("saved-msg").innerHTML = "";
+  document.getElementById("confirm-hint").textContent =
+    "Nota alterada — a sugestão anterior foi limpa. Analisa de novo ou confirma os campos manualmente.";
+  refreshSave();
+});
+[fBehaviour, fPull, fContext].forEach(function(sel){
+  sel.addEventListener("change", refreshSave);
+});
+
+document.querySelectorAll("[data-example]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    noteInput.value = btn.dataset.example;
+    analyse();
+  });
+});
+document.getElementById("analyse-btn").addEventListener("click", analyse);
+
+function analyse(){
+  var text = noteInput.value.trim();
+  document.getElementById("saved-msg").innerHTML = "";
+  if (!text){
+    resultBox.innerHTML = '<div class="abstain"><strong>Escreve primeiro uma nota.</strong>' +
+      '<p>Ou toca num dos casos de exemplo.</p></div>';
+    fBehaviour.value = ""; fPull.value = ""; fContext.value = "";
+    refreshSave();
+    return;
+  }
+  var scores = predict(text);
+  var guarded = subjectGuard(text);
+  var behaviourConfident = Math.max(scores.bark, scores.calm, scores.pull) >= THRESHOLD;
+  var contextConfident = scores.context >= THRESHOLD;
+  var abstain = guarded || (!behaviourConfident && !contextConfident);
+
+  var rows = LABELS.map(function(label){
+    var s = scores[label.key];
+    var suggested = !guarded && s >= THRESHOLD;
+    return '<div class="score-row' + (suggested ? " suggested" : "") + '">' +
+      '<div class="name">' + label.name + '<small>' + label.sub +
+      (suggested ? " · sugerido" : "") + '</small></div>' +
+      '<div class="track"><div class="fill' + (suggested ? "" : " ref") +
+      '" style="width:' + Math.round(s * 100) + '%"></div></div>' +
+      '<div class="val">' + s.toFixed(2).replace(".", ",") + "</div></div>";
+  }).join("");
+
+  var banner;
+  if (guarded){
+    banner = '<div class="abstain"><strong>Abstenção — confirma o que fez o Max.</strong>' +
+      '<p>A frase fala do ladrar de outro cão e o classificador só vê palavras, não quem fez o quê. ' +
+      'Não preencho nada por ti: confirma manualmente o comportamento e o contexto do Max.</p></div>';
+  } else if (abstain){
+    banner = '<div class="abstain"><strong>Abstenção — sinal demasiado fraco.</strong>' +
+      '<p>Nenhuma sugestão passa o limiar de 0,60. Em vez de inventar um registo, ' +
+      'preenche tu os campos abaixo.</p></div>';
+  } else if (!behaviourConfident){
+    banner = '<div class="abstain"><strong>Sugestão parcial.</strong>' +
+      '<p>O contexto parece claro, mas o comportamento não passa o limiar. Confirma tu esse campo.</p></div>';
+  } else {
+    banner = '<div class="suggest-ok"><strong>Sugestão pronta para confirmares.</strong>' +
+      '<p>Os campos abaixo foram pré-preenchidos. Corrige o que estiver errado antes de guardar — ' +
+      'a palavra final é tua.</p></div>';
+  }
+  resultBox.innerHTML = banner + rows;
+  document.getElementById("confirm-hint").textContent =
+    "Pontuações do classificador local (0 a 1). Limiar de sugestão: 0,60.";
+
+  if (guarded || abstain){
+    fBehaviour.value = ""; fPull.value = ""; fContext.value = "";
+  } else {
+    if (scores.bark >= THRESHOLD && scores.bark > scores.calm) fBehaviour.value = "bark";
+    else if (scores.calm >= THRESHOLD) fBehaviour.value = "calm";
+    else fBehaviour.value = "";
+    fPull.value = scores.pull >= THRESHOLD ? "yes" : "";
+    fContext.value = contextConfident ? "dog" : (scores.context < 0.40 ? "other" : "");
+  }
+  refreshSave();
+}
+
+saveBtn.addEventListener("click", function(){
+  if (fContext.value !== "dog" || !fBehaviour.value) { refreshSave(); return; }
+  var text = noteInput.value.trim() || "Registo confirmado manualmente.";
+  var now = new Date();
+  var time = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+  entries.push({
+    id: nextId++, day: "2026-12-20", time: time, note: text,
+    bark: fBehaviour.value === "bark",
+    pull: fPull.value === "yes" ? true : (fPull.value === "no" ? false : null),
+    context: "dog"
+  });
+  render();
+  var r = evaluateRule();
+  document.getElementById("saved-msg").innerHTML =
+    '<div class="saved-msg"><strong>Guardado no diário de hoje.</strong> Últimos dois dias: ' +
+    r.recent.bark + "/" + r.recent.total + " (" + pct(r.recent.bark, r.recent.total) + "%). " +
+    (r.alert ? "O aviso está ativo." : "Sem aviso com os registos atuais.") +
+    ' <button class="btn small" id="go-diary" style="margin-left:8px">Ver no diário</button></div>';
+  document.getElementById("go-diary").addEventListener("click", function(){ showView("diario"); });
+  var savedHtml = document.getElementById("saved-msg").innerHTML;
+  clearRegister();
+  document.getElementById("saved-msg").innerHTML = savedHtml;
+  document.getElementById("go-diary").addEventListener("click", function(){ showView("diario"); });
+});
+
+render();
+</script>
+</body>
+</html>
