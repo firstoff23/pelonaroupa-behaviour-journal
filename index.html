@@ -892,5 +892,182 @@ saveBtn.addEventListener("click", function(){
 
 render();
 </script>
+<script>
+"use strict";
+/* i18n overlay (test copy): EN default, PT when browser language is pt*.
+   Display-only: classifier, alert rule and stored notes are untouched.
+   Example buttons keep their PT data-example so the PT classifier still works. */
+(function(){
+  var lang = (navigator.language || "en").toLowerCase();
+  if (lang.indexOf("pt") === 0) { document.documentElement.lang = "pt-PT"; return; }
+  document.documentElement.lang = "en";
+  var D = {
+    "Dados fictícios de demonstração":"Fictional demo data",
+    "Sem conta":"No account",
+    "a ladrar.":"barking.",
+    "O comportamento mudou?":"Did behaviour change?",
+    "Depende de quantos encontros houve. Este diário regista também os encontros em que o Max":"It depends on how many encounters there were. This journal also records the encounters where Max did",
+    "não":"not",
+    "ladrou — é o denominador que transforma uma contagem numa leitura. Escreve uma nota, confirma a sugestão, e compara com o histórico.":"bark — that denominator turns a count into a reading. Write a note, confirm the suggestion, and compare with the history.",
+    "Limite:":"Limit:",
+    "organiza observações e mostra o que mudou nos registos. Não interpreta emoções nem faz diagnósticos.":"it organises observations and shows what changed in the records. It does not interpret emotions or make diagnoses.",
+    "Experimentar registar uma nota":"Try logging a note",
+    "A mesma contagem, duas leituras":"Same count, two readings",
+    "Referência igual nos dois perfis: ladrou em 2 de 10 encontros.":"Same reference in both profiles: barked in 2 of 10 encounters.",
+    "Referência":"Reference","período anterior":"previous period",
+    "Perfil A":"Profile A","Perfil B":"Profile B","últimos 2 dias":"last 2 days",
+    "Diário do Max":"Max's diary","Registar nota":"Log a note","Comparar A / B":"Compare A / B",
+    "Um cão, um contexto: encontros com outros cães. Os registos recentes são editáveis — corrige um e vê o resumo e o aviso a responderem.":"One dog, one context: encounters with other dogs. Recent records are editable — correct one and watch the summary and alert respond.",
+    "Referência · 8–17 dez":"Reference · 8–17 Dec",
+    "Ladrou em 2 de 10 encontros registados.":"Barked in 2 of 10 recorded encounters.",
+    "Últimos 2 dias":"Last 2 days","Estado":"Status","Aviso ativo":"Alert on","Sem aviso":"No alert",
+    "Regra de taxa contextual — detalhe em Comparar A / B.":"Contextual rate rule — details in Compare A / B.",
+    "Experimenta: corrige o registo das 09:05 de domingo para «não ladrou» (4/6 → 3/6). O dia deixa de cumprir o limiar e o aviso desaparece — o resumo muda quando o registo muda.":"Try it: correct Sunday's 09:05 record to “did not bark” (4/6 → 3/6). The day drops below the threshold and the alert disappears — the summary changes when the record changes.",
+    "Repor dados fictícios":"Reset fictional data",
+    "Registar uma nota":"Log a note",
+    "Escreve como falarias. Um classificador de texto local sugere comportamento e contexto;":"Write as you would speak. A local text classifier suggests behaviour and context;",
+    "nada é guardado sem confirmares":"nothing is saved without your confirmation",
+    "— e quando a frase é ambígua, ele abstém-se em vez de preencher à força.":"— and when the sentence is ambiguous, it abstains instead of forcing a fill-in.",
+    "Nota do passeio":"Walk note",
+    "O texto é analisado nesta página e não sai do browser.":"The text is analysed on this page and never leaves the browser.",
+    "O que aconteceu?":"What happened?",
+    "Experimenta estes casos":"Try these cases",
+    "«Ao cruzar-se com outro cão, o Max ladrou e puxou a trela.»":"“Meeting another dog, Max barked and pulled the lead.” (PT note)",
+    "«O outro cão ladrou; o Max ficou calado.»":"“The other dog barked; Max stayed quiet.” (PT note)",
+    "— quem ladrou?":"— who barked?",
+    "«Houve barulho no parque ao fim da tarde.»":"“There was noise in the park in the late afternoon.” (PT note)",
+    "— vago demais":"— too vague",
+    "Analisar localmente":"Analyse locally",
+    "Sugestão e confirmação":"Suggestion and confirmation",
+    "Analisa uma nota para veres a sugestão do classificador.":"Analyse a note to see the classifier's suggestion.",
+    "Comportamento do Max":"Max's behaviour",
+    "— por confirmar —":"— to confirm —",
+    "Ladrou":"Barked","Não ladrou / ficou calado":"Did not bark / stayed quiet","Não ladrou":"Did not bark",
+    "Puxou a trela?":"Pulled the lead?","Puxou a trela":"Pulled the lead",
+    "Não registado":"Not recorded","Sim":"Yes","Não":"No",
+    "Contexto":"Context","Encontro com outro cão":"Encounter with another dog","Outro contexto":"Other context",
+    "Confirmar e guardar no diário":"Confirm and save to diary",
+    "Fica só nesta sessão da demo.":"Stays only in this demo session.",
+    "Como funciona o classificador":"How the classifier works",
+    "TF-IDF + regressão logística":"TF-IDF + logistic regression",
+    "(um-contra-restantes: ladrou, puxou a trela, ficou calado, encontro com outro cão), treinado no browser ao abrir a página.":"(one-vs-rest: barked, pulled the lead, stayed quiet, encounter with another dog), trained in the browser when the page opens.",
+    "Corpus de demonstração:":"Demo corpus:","40 frases sintéticas":"40 synthetic sentences",
+    "em português, escritas para esta demo. Não é um modelo de produção e não tem métricas de desempenho para mostrar.":"in Portuguese, written for this demo. It is not a production model and has no performance metrics to show.",
+    "Limiar de sugestão 0,60.":"Suggestion threshold 0.60.",
+    "Abaixo disso, ou quando quem ladrou é o outro cão, o sistema abstém-se e pede confirmação manual.":"Below that, or when the other dog is the one who barked, the system abstains and asks for manual confirmation.",
+    "O aviso de padrão":"The pattern alert","não vem do modelo":"does not come from the model",
+    ": é uma regra de taxa sobre registos confirmados por uma pessoa.":": it is a rate rule over human-confirmed records.",
+    "Mesmo número de episódios. Proporção diferente.":"Same number of episodes. Different rate.",
+    "Perfil A · é o diário do Max":"Profile A · this is Max's diary",
+    "Perfil B · perfil de teste":"Profile B · test profile",
+    "4 em 20 encontros":"4 in 20 encounters",
+    "Sábado 19":"Saturday 19","Domingo 20":"Sunday 20","2 dias":"2 days",
+    "⚠ Aviso: padrão acima da referência":"⚠ Alert: pattern above the reference",
+    "✓ Sem aviso: igual à referência":"✓ No alert: same as the reference",
+    "✓ Sem aviso com os registos atuais":"✓ No alert with the current records",
+    "A regra do aviso, à vista":"The alert rule, in plain sight",
+    "Aplica-se ao perfil A e recalcula a cada registo ou correção. É uma regra de demonstração sobre contagens — não explica a causa de nada.":"It applies to profile A and recalculates on every record or correction. It is a demo rule over counts — it explains nothing's cause.",
+    "O Max não existe; os encontros também não. A regra e o classificador, sim.":"Max does not exist; neither do the encounters. The rule and the classifier do.",
+    "pelonaroupa · Behaviour Journal · ForgeHacks dez 2026":"pelonaroupa · Behaviour Journal · ForgeHacks Dec 2026",
+    "Sábado, 19 de dezembro":"Saturday, 19 December",
+    "Domingo, 20 de dezembro (hoje)":"Sunday, 20 December (today)",
+    "Corrigir: não ladrou":"Correct: did not bark","Corrigir: ladrou":"Correct: barked",
+    "Outro contexto · fora da contagem":"Other context · not counted",
+    "Padrão acima da referência.":"Pattern above the reference.",
+    "Sem aviso.":"No alert.",
+    "Taxa recente pelo menos o dobro da referência":"Recent rate at least double the reference",
+    "Pelo menos 3 episódios nos dois dias":"At least 3 episodes over the two days",
+    "Cada dia, por si, acima do limiar":"Each day, on its own, above the threshold",
+    "comportamento":"behaviour","contexto":"context","Ficou calado":"Stayed quiet",
+    "Abstenção — confirma o que fez o Max.":"Abstention — confirm what Max did.",
+    "A frase fala do ladrar de outro cão e o classificador só vê palavras, não quem fez o quê. Não preencho nada por ti: confirma manualmente o comportamento e o contexto do Max.":"The sentence is about the other dog barking and the classifier only sees words, not who did what. I fill in nothing for you: confirm Max's behaviour and context manually.",
+    "Abstenção — sinal demasiado fraco.":"Abstention — signal too weak.",
+    "Nenhuma sugestão passa o limiar de 0,60. Em vez de inventar um registo, preenche tu os campos abaixo.":"No suggestion passes the 0.60 threshold. Instead of inventing a record, fill in the fields below yourself.",
+    "Sugestão parcial.":"Partial suggestion.",
+    "O contexto parece claro, mas o comportamento não passa o limiar. Confirma tu esse campo.":"The context looks clear, but the behaviour does not pass the threshold. Confirm that field yourself.",
+    "Sugestão pronta para confirmares.":"Suggestion ready for you to confirm.",
+    "Os campos abaixo foram pré-preenchidos. Corrige o que estiver errado antes de guardar — a palavra final é tua.":"The fields below were pre-filled. Correct anything wrong before saving — the final word is yours.",
+    "Escreve primeiro uma nota.":"Write a note first.","Ou toca num dos casos de exemplo.":"Or tap one of the example cases.",
+    "Pontuações do classificador local (0 a 1). Limiar de sugestão: 0,60.":"Local classifier scores (0 to 1). Suggestion threshold: 0.60.",
+    "Este diário só conta encontros com outro cão — é esse o denominador. Um registo de outro contexto não entra na contagem, por isso não pode ser guardado aqui. Se foi um encontro com outro cão, muda o contexto.":"This journal only counts encounters with another dog — that is the denominator. A record in another context does not enter the count, so it cannot be saved here. If it was an encounter with another dog, change the context.",
+    "Nota alterada — a sugestão anterior foi limpa. Analisa de novo ou confirma os campos manualmente.":"Note changed — the previous suggestion was cleared. Analyse again or confirm the fields manually.",
+    "Guardado no diário de hoje.":"Saved to today's diary.","Últimos dois dias:":"Last two days:","Ver no diário":"View in diary",
+    "O aviso está ativo.":"The alert is on.","Sem aviso com os registos atuais.":"No alert with the current records.",
+    "Ao cruzar-se com outro cão junto ao café, o Max ladrou e puxou a trela.":"Meeting another dog by the café, Max barked and pulled the lead.",
+    "Outro cão passou do outro lado da rua; o Max ladrou duas vezes.":"Another dog passed across the street; Max barked twice.",
+    "Encontro calmo com o cão da vizinha. O Max cheirou e seguiu.":"Calm encounter with the neighbour's dog. Max sniffed and moved on.",
+    "Outro cão surgiu na esquina; o Max ladrou e puxou a trela.":"Another dog appeared at the corner; Max barked and pulled the lead.",
+    "No jardim, ladrou ao ver outro cão ao longe.":"In the garden, he barked on seeing another dog in the distance.",
+    "Passou por outro cão e ficou calado, sem ladrar.":"He passed another dog and stayed quiet, without barking.",
+    "Registo confirmado manualmente.":"Manually confirmed record."
+  };
+  var WORDS = {"Zero vezes":"Zero times","Uma vez":"Once","Duas vezes":"Twice","Três vezes":"Three times","Quatro vezes":"Four times","Cinco vezes":"Five times","Seis vezes":"Six times","Sete vezes":"Seven times","Oito vezes":"Eight times","Nove vezes":"Nine times","Dez vezes":"Ten times"};
+  function tr(s){
+    var t = s.replace(/\s+/g, " ").trim();
+    if (!t) return s;
+    if (WORDS[t]) return s.replace(t, WORDS[t]);
+    if (D[t]) return s.replace(t, D[t]);
+    var m;
+    if ((m = t.match(/^Ver (\d+)\/(\d+) vs 4\/20$/))) return "See " + m[1] + "/" + m[2] + " vs 4/20";
+    if ((m = t.match(/^(\d+) em (\d+) encontros$/))) return m[1] + " in " + m[2] + " encounters";
+    if ((m = t.match(/^Ladrou em (\d+) de (\d+) encontros com outro cão registados\.$/))) return "Barked in " + m[1] + " of " + m[2] + " recorded encounters with another dog.";
+    if ((m = t.match(/^ladrou (\d+)\/(\d+) · (\d+)%$/))) return "barked " + m[1] + "/" + m[2] + " · " + m[3] + "%";
+    if ((m = t.match(/^Nos últimos dois dias o Max ladrou em (\d+) de (\d+) encontros \((\d+)%\), contra 20% na referência\. Vale a pena olhar para as situações — o aviso descreve os registos, não explica a causa\.$/)))
+      return "Over the last two days Max barked in " + m[1] + " of " + m[2] + " encounters (" + m[3] + "%), against 20% in the reference. It is worth looking at the situations — the alert describes the records, it does not explain the cause.";
+    if ((m = t.match(/^Com os registos atuais \((\d+)\/(\d+), (\d+)%\), a regra não dispara\. Se corrigiste um registo, foi isto que mudou\.$/)))
+      return "With the current records (" + m[1] + "/" + m[2] + ", " + m[3] + "%), the rule does not fire. If you corrected a record, this is what changed.";
+    if ((m = t.match(/^(\d+)\/(\d+) = (\d+)% contra um limiar de (\d+)% \(dobro de 20%\)\.$/)))
+      return m[1] + "/" + m[2] + " = " + m[3] + "% against a " + m[4] + "% threshold (double 20%).";
+    if ((m = t.match(/^(\d+) episódios registados\.$/))) return m[1] + " episodes recorded.";
+    if ((m = t.match(/^1 episódio registado\.$/))) return "1 episode recorded.";
+    if ((m = t.match(/^Sábado (\d+)\/(\d+) \((\d+)%\), domingo (\d+)\/(\d+) \((\d+)%\); limiar (\d+)%\.$/)))
+      return "Saturday " + m[1] + "/" + m[2] + " (" + m[3] + "%), Sunday " + m[4] + "/" + m[5] + " (" + m[6] + "%); threshold " + m[7] + "%.";
+    if ((m = t.match(/^Dois perfis com a mesma referência \(2\/10\)\. O perfil A é o diário vivo do Max — agora (\d+)\/(\d+) nos últimos dois dias; o perfil B é um perfil de teste fixo, 4\/20\. A diferença está em quantos encontros houve no total\.$/)))
+      return "Two profiles with the same reference (2/10). Profile A is Max's live diary — now " + m[1] + "/" + m[2] + " over the last two days; profile B is a fixed test profile, 4/20. The difference is how many encounters there were in total.";
+    if ((m = t.match(/^4 episódios nos dois\.$/))) return "4 episodes in both.";
+    if ((m = t.match(/^Em A são (\d+)% dos encontros; em B, um quinto \(20%\)\. (Só A levanta aviso|Com estes registos, A não levanta aviso) — e o aviso é uma regra visível sobre os registos, não uma explicação da causa\.$/)))
+      return "In A that is " + m[1] + "% of encounters; in B, a fifth (20%). " + (m[2].indexOf("Só") === 0 ? "Only A raises an alert" : "With these records, A raises no alert") + " — and the alert is a visible rule over the records, not an explanation of the cause.";
+    if ((m = t.match(/^(\d+) episódios em A \((\d+)\/(\d+), (\d+)%\), 4 em B \(4\/20, 20%\)\.$/)))
+      return m[1] + " episodes in A (" + m[2] + "/" + m[3] + ", " + m[4] + "%), 4 in B (4/20, 20%).";
+    if ((m = t.match(/^(A levanta aviso; B não\.|Nenhum dos dois levanta aviso com estes registos\.) O aviso é uma regra visível sobre os registos, não uma explicação da causa\.$/)))
+      return (m[1].indexOf("A levanta") === 0 ? "A raises an alert; B does not." : "Neither raises an alert with these records.") + " The alert is a visible rule over the records, not an explanation of the cause.";
+    if ((m = t.match(/^Últimos dois dias: (\d+)\/(\d+) \((\d+)%\)\. ?(O aviso está ativo\.|Sem aviso com os registos atuais\.)?$/)))
+      return "Last two days: " + m[1] + "/" + m[2] + " (" + m[3] + "%)." + (m[4] ? " " + (m[4].indexOf("O aviso") === 0 ? "The alert is on." : "No alert with the current records.") : "");
+    if (t === "· sugerido") return "· suggested";
+    if ((m = t.match(/^\). (O aviso está ativo\.|Sem aviso com os registos atuais\.)$/)))
+      return "). " + (m[1].indexOf("O aviso") === 0 ? "The alert is on." : "No alert with the current records.");
+    return s;
+  }
+  var busy = false;
+  function translateAll(){
+    if (busy) return; busy = true;
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: function(n){
+        var p = n.parentElement;
+        if (!p || p.tagName === "SCRIPT" || p.tagName === "TEXTAREA") return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var nodes = [], n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(function(node){
+      var out = tr(node.nodeValue);
+      if (out !== node.nodeValue) node.nodeValue = out;
+    });
+    var ta = document.getElementById("note-input");
+    if (ta) ta.placeholder = "E.g. (PT note): Ao cruzar-se com outro cão, o Max ladrou e puxou a trela.";
+    document.querySelectorAll("[aria-label]").forEach(function(el){
+      var v = el.getAttribute("aria-label");
+      if (v === "A mesma contagem, proporções diferentes") el.setAttribute("aria-label", "Same count, different rates");
+      if (v === "Vistas da demo") el.setAttribute("aria-label", "Demo views");
+    });
+    busy = false;
+  }
+  translateAll();
+  new MutationObserver(function(){ translateAll(); })
+    .observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
+
 </body>
 </html>
